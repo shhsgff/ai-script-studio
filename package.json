@@ -20,7 +20,10 @@
     "build:dir": "electron-builder --win --dir",
     "build": "electron-builder --win --publish never",
     "build:mac": "electron-builder --mac --publish never",
-    "build:mac:dir": "electron-builder --mac --dir --publish never"
+    "build:mac:dir": "electron-builder --mac --dir --publish never",
+    "prebuild:dir": "node scripts/make-icon.js",
+    "prebuild:mac": "node scripts/make-icon.js",
+    "prebuild:mac:dir": "node scripts/make-icon.js"
   },
   "dependencies": {
     "docx": "^9.12.0"
@@ -60,7 +63,7 @@
           ]
         }
       ],
-      "artifactName": "${productName}-${version}-${arch}.${ext}"
+      "artifactName": "jianxing-${version}-${arch}.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -73,7 +76,7 @@
       "deleteAppDataOnUninstall": false
     },
     "portable": {
-      "artifactName": "${productName}-${version}-portable.${ext}"
+      "artifactName": "jianxing-${version}-portable.${ext}"
     },
     "mac": {
       "category": "public.app-category.productivity",
@@ -85,14 +88,13 @@
           ]
         }
       ],
-      "artifactName": "${productName}-${version}-mac-${arch}.${ext}",
+      "artifactName": "jianxing-${version}-mac-${arch}.${ext}",
       "icon": "build/icon.png",
       "hardenedRuntime": false,
       "gatekeeperAssess": false,
       "identity": null,
       "extendInfo": {
-        "NSHumanReadableCopyright": "Copyright © 2025 践行",
-        "LSMinimumSystemVersion": "10.15.0"
+        "NSHumanReadableCopyright": "Copyright © 2025 践行"
       }
     },
     "dmg": {
