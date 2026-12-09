@@ -1,6 +1,8 @@
 name: 构建 macOS 安装包
 
 on:
+  pull_request:
+    branches: [main]
   workflow_dispatch:
   push:
     tags:
@@ -10,6 +12,7 @@ jobs:
   build:
     # 项目没有原生依赖，任意 macOS runner 都能同时产出 x64 与 arm64 包
     runs-on: macos-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -25,14 +28,24 @@ jobs:
         run: |
           if [ ! -d node_modules/electron/dist ]; then node node_modules/electron/install.js; fi
 
-      # build/icon.png 在 .gitignore 里（本地生成），CI 需要重新生成一次，否则会退回 Electron 默认图标
-      - name: 生成应用图标
-        run: node scripts/make-icon.js
+      - name: 冒烟自测
+        run: |
+          export SMOKE_OUT="$PWD/smoke-out.txt"
+          node_modules/electron/dist/Electron.app/Contents/MacOS/Electron . --smoke
+          grep '^SMOKE_RESULT PASS' "$SMOKE_OUT"
 
       - name: 打包 macOS（universal dmg，Intel + Apple Silicon 通用）
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npm run build:mac
+
+      - name: 验证打包产物
+        run: |
+          app=$(find dist -type d -name '践行.app' -print -quit)
+          test -n "$app"
+          export SMOKE_OUT="$PWD/smoke-pkg.txt"
+          "$app/Contents/MacOS/践行" --smoke
+          grep '^SMOKE_RESULT PASS' "$SMOKE_OUT"
 
       - name: 列出产物
         run: ls -lh dist
@@ -42,5 +55,4 @@ jobs:
           name: jianxing-macos
           path: |
             dist/*.dmg
-            dist/*.zip
           if-no-files-found: error

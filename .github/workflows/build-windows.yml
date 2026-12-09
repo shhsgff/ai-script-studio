@@ -1,6 +1,8 @@
 name: 构建 Windows 安装包
 
 on:
+  pull_request:
+    branches: [main]
   workflow_dispatch:
   push:
     tags:
@@ -9,6 +11,7 @@ on:
 jobs:
   build:
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -28,16 +31,26 @@ jobs:
             node node_modules/electron/install.js
           }
 
-      - name: 冒烟自测（205 条断言）
+      - name: 冒烟自测
         shell: pwsh
         run: |
           $env:SMOKE_OUT = "smoke-out.txt"
-          & node_modules\electron\dist\electron.exe . --smoke
-          if ($LASTEXITCODE -ne 0) { Get-Content smoke-out.txt; exit 1 }
+          $p = Start-Process -FilePath "node_modules\electron\dist\electron.exe" -ArgumentList ". --smoke" -Wait -PassThru
+          if (-not (Test-Path smoke-out.txt)) { throw "Missing smoke report" }
           Get-Content smoke-out.txt | Select-Object -Last 3
+          if ($p.ExitCode -ne 0 -or -not (Select-String -Path smoke-out.txt -Pattern '^SMOKE_RESULT PASS' -Quiet)) { exit 1 }
 
       - name: 打包
         run: npm run build
+
+      - name: 验证打包产物
+        shell: pwsh
+        run: |
+          $env:SMOKE_OUT = Join-Path $PWD "smoke-pkg.txt"
+          $p = Start-Process -FilePath "dist\win-unpacked\践行.exe" -ArgumentList "--smoke" -Wait -PassThru
+          if (-not (Test-Path smoke-pkg.txt)) { throw "Missing packaged smoke report" }
+          Get-Content smoke-pkg.txt | Select-Object -Last 3
+          if ($p.ExitCode -ne 0 -or -not (Select-String -Path smoke-pkg.txt -Pattern '^SMOKE_RESULT PASS' -Quiet)) { exit 1 }
 
       - uses: actions/upload-artifact@v4
         with:
