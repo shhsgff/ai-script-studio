@@ -266,26 +266,7 @@ async function runDshMcpTests(ctx) {
       serverFile: path.join(home, 'mcp-server.js'),
       configFile: path.join(home, 'mcp-bridge.json')
     }), 'utf8');
-    const probe = await new Promise((resolve) => {
-      let child;
-      try {
-        child = spawn('dsh', ['--profile', 'headless', '--patch', probeFile, '--dump-config'], { shell: true, windowsHide: true });
-      } catch (e) { resolve({ ok: false, error: String(e.message || e) }); return; }
-      let out = '';
-      let err = '';
-      let done = false;
-      const timer = setTimeout(() => { if (done) return; done = true; try { child.kill(); } catch (e) {} resolve({ ok: false, error: '探测超时' }); }, 60000);
-      child.stdout.on('data', (c) => { out += c.toString('utf8'); });
-      child.stderr.on('data', (c) => { err += c.toString('utf8'); });
-      child.on('error', (e) => { if (done) return; done = true; clearTimeout(timer); resolve({ ok: false, error: String(e.message || e) }); });
-      child.on('close', (code) => {
-        if (done) return;
-        done = true;
-        clearTimeout(timer);
-        const found = out.indexOf('mcp-ai-script-studio') >= 0;
-        resolve({ ok: code === 0 && found, code: code, found: found, error: (err || out).slice(-200) });
-      });
-    });
+    const probe = await require('./dsh-smoke-probe').probeRegistration(probeFile, home);
     data.probe = { ok: probe.ok, code: probe.code, found: probe.found };
     rec('真实 dsh 能解析注册条目（--patch 校验）', probe.ok === true, probe.ok ? null : probe.error);
   } catch (e) {

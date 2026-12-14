@@ -74,7 +74,7 @@ Electron + 原生 Node，界面沿用原型的暗色玻璃拟态风格，功能�
 
 ## 快速开始
 
-**环境**：Windows 10/11 或 macOS + Node.js 20 以上（`node -v` 能出版本即可）。
+**环境**：Windows 10/11 或 macOS + Node.js 24 LTS（`node -v` 能出版本即可）。
 
 ```powershell
 git clone https://github.com/shhsgff/ai-script-studio.git
