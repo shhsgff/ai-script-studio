@@ -8,7 +8,7 @@ Electron + 原生 Node，界面沿用原型的暗色玻璃拟态风格，功能�
 
 [![构建 Windows 安装包](https://github.com/shhsgff/ai-script-studio/actions/workflows/build-windows.yml/badge.svg)](https://github.com/shhsgff/ai-script-studio/actions/workflows/build-windows.yml)
 
-> 现在版本 **1.2.0**：多文档标签、章 → 节两级目录、**可导入 / 可编辑的故事大纲**、查找替换、Word/PDF/纯文本导出、
+> 现在版本 **1.2.1**：多文档标签、章 → 节两级目录、**可导入 / 可编辑的故事大纲**、查找替换、Word/PDF/纯文本导出、
 > **本地 dsh 网关（不需要买 Key）**、**DSH 关键词一键生成剧本**、**MCP 反向写入**，
 > 下次启动自动回到上次的工作现场。1.1.4 加固了**子进程与 MCP**（崩溃不拖垮启动、残留进程自动清理、
 > 诊断日志在 `%APPDATA%\ai-script-studio\logs\app.log`）；1.1.5 让"机器写"和"人写"能同时进行；
@@ -23,7 +23,7 @@ Electron + 原生 Node，界面沿用原型的暗色玻璃拟态风格，功能�
 > 1.2.0 改名为「践行」，修掉**点顶部「＋」会一次开出两个剧本标签**的 bug，
 > 并同时发布 Windows（安装版 / 免安装版）与 macOS（universal dmg，Intel + Apple Silicon 通用）安装包。
 >
-> 📦 **下载安装包：[v1.2.0 发布页](https://github.com/shhsgff/ai-script-studio/releases/tag/v1.2.0)**（Windows 两个 exe + macOS dmg）
+> 📦 **下载安装包：[v1.2.1 发布页](https://github.com/shhsgff/ai-script-studio/releases/tag/v1.2.1)**（Windows 两个 exe + macOS dmg）
 
 ---
 
