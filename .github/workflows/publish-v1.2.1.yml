@@ -1,0 +1,64 @@
+name: 发布「践行」v1.2.1
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-v1.2.1.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-jianxing-v1.2.1
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    uses: ./.github/workflows/build-windows.yml
+
+  macos:
+    uses: ./.github/workflows/build-macos.yml
+
+  publish:
+    needs: [windows, macos]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: jianxing-windows-x64
+          path: release-assets
+      - uses: actions/download-artifact@v4
+        with:
+          name: jianxing-macos
+          path: release-assets
+      - name: 校验附件并生成 SHA-256
+        working-directory: release-assets
+        shell: bash
+        run: |
+          files=(jianxing-1.2.1-x64.exe jianxing-1.2.1-portable.exe jianxing-1.2.1-mac-universal.dmg)
+          for file in "${files[@]}"; do test -s "$file"; done
+          sha256sum "${files[@]}" > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+      - name: 发布已验证的安装包
+        working-directory: release-assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cat > notes.md <<'NOTES'
+          ## v1.2.1
+          - 统一 README、安装文档和 Windows／macOS 安装包命名。
+          - 修复 DeepSeek Harness 构建预检；本版两个平台均通过源码自测和打包后的自测。
+          - 保留原有用户数据目录。尚未进行真机安装或覆盖升级验证，升级前建议备份草稿和设置。
+
+          Windows 提供 x64 安装版和免安装版；macOS 提供通用 DMG。安装包未签名，macOS 安装包未公证。请用附件中的 SHA256SUMS.txt 核对下载文件。
+          NOTES
+          gh release create v1.2.1 --target "$GITHUB_SHA" --title '践行 v1.2.1' --notes-file notes.md --draft \
+            jianxing-1.2.1-x64.exe jianxing-1.2.1-portable.exe jianxing-1.2.1-mac-universal.dmg SHA256SUMS.txt
+          gh release edit v1.2.1 --draft=false --latest
+          gh release view v1.2.1 --json url,isDraft,assets

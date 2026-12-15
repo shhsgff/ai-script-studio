@@ -1,24 +1,39 @@
 name: 构建 Windows 安装包
 
 on:
+  pull_request:
+    branches: [main]
   workflow_dispatch:
+  workflow_call:
   push:
     tags:
       - 'v*'
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24.24.0
           cache: npm
 
       - name: 安装依赖
         run: npm ci
+
+      - name: 安装并预检 DeepSeek Harness
+        shell: bash
+        run: |
+          npm install --prefix "$RUNNER_TEMP/jianxing-dsh" --no-save --no-audit --no-fund @deepseek-ai/dsh@0.2.2-rc.5
+          node scripts/setup-ci-dsh.cjs
 
       # npm 11 可能拦掉 postinstall，导致 Electron 二进制没下载，这里兜底补一次
       - name: 确认 Electron 二进制
@@ -28,16 +43,26 @@ jobs:
             node node_modules/electron/install.js
           }
 
-      - name: 冒烟自测（205 条断言）
+      - name: 冒烟自测
         shell: pwsh
         run: |
           $env:SMOKE_OUT = "smoke-out.txt"
-          & node_modules\electron\dist\electron.exe . --smoke
-          if ($LASTEXITCODE -ne 0) { Get-Content smoke-out.txt; exit 1 }
-          Get-Content smoke-out.txt | Select-Object -Last 3
+          $p = Start-Process -FilePath "node_modules\electron\dist\electron.exe" -ArgumentList ". --smoke" -Wait -PassThru
+          if (-not (Test-Path smoke-out.txt)) { throw "Missing smoke report" }
+          Select-String -Path smoke-out.txt -Pattern '^\s+FAIL\s+真实 dsh|^SMOKE_RESULT' | ForEach-Object { $_.Line }
+          if ($p.ExitCode -ne 0 -or -not (Select-String -Path smoke-out.txt -Pattern '^SMOKE_RESULT PASS' -Quiet)) { exit 1 }
 
       - name: 打包
         run: npm run build
+
+      - name: 验证打包产物
+        shell: pwsh
+        run: |
+          $env:SMOKE_OUT = Join-Path $PWD "smoke-pkg.txt"
+          $p = Start-Process -FilePath "dist\win-unpacked\践行.exe" -ArgumentList "--smoke" -Wait -PassThru
+          if (-not (Test-Path smoke-pkg.txt)) { throw "Missing packaged smoke report" }
+          Select-String -Path smoke-pkg.txt -Pattern '^\s+FAIL\s+真实 dsh|^SMOKE_RESULT' | ForEach-Object { $_.Line }
+          if ($p.ExitCode -ne 0 -or -not (Select-String -Path smoke-pkg.txt -Pattern '^SMOKE_RESULT PASS' -Quiet)) { exit 1 }
 
       - uses: actions/upload-artifact@v4
         with:

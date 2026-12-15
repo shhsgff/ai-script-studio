@@ -8,7 +8,7 @@ Electron + 原生 Node，界面沿用原型的暗色玻璃拟态风格，功能�
 
 [![构建 Windows 安装包](https://github.com/shhsgff/ai-script-studio/actions/workflows/build-windows.yml/badge.svg)](https://github.com/shhsgff/ai-script-studio/actions/workflows/build-windows.yml)
 
-> 现在版本 **1.2.0**：多文档标签、章 → 节两级目录、**可导入 / 可编辑的故事大纲**、查找替换、Word/PDF/纯文本导出、
+> 现在版本 **1.2.1**：多文档标签、章 → 节两级目录、**可导入 / 可编辑的故事大纲**、查找替换、Word/PDF/纯文本导出、
 > **本地 dsh 网关（不需要买 Key）**、**DSH 关键词一键生成剧本**、**MCP 反向写入**，
 > 下次启动自动回到上次的工作现场。1.1.4 加固了**子进程与 MCP**（崩溃不拖垮启动、残留进程自动清理、
 > 诊断日志在 `%APPDATA%\ai-script-studio\logs\app.log`）；1.1.5 让"机器写"和"人写"能同时进行；
@@ -23,7 +23,7 @@ Electron + 原生 Node，界面沿用原型的暗色玻璃拟态风格，功能�
 > 1.2.0 改名为「践行」，修掉**点顶部「＋」会一次开出两个剧本标签**的 bug，
 > 并同时发布 Windows（安装版 / 免安装版）与 macOS（universal dmg，Intel + Apple Silicon 通用）安装包。
 >
-> 📦 **下载安装包：[v1.2.0 发布页](https://github.com/shhsgff/ai-script-studio/releases/tag/v1.2.0)**（Windows 两个 exe + macOS dmg）
+> 📦 **下载安装包：[v1.2.1 发布页](https://github.com/shhsgff/ai-script-studio/releases/tag/v1.2.1)**（Windows 两个 exe + macOS dmg）
 
 ---
 
@@ -74,9 +74,9 @@ Electron + 原生 Node，界面沿用原型的暗色玻璃拟态风格，功能�
 
 ## 快速开始
 
-**环境**：Windows 10/11 + Node.js 20 以上（`node -v` 能出版本即可）。
+**环境**：Windows 10/11 或 macOS + Node.js 24 LTS（`node -v` 能出版本即可）。
 
-```bash
+```powershell
 git clone https://github.com/shhsgff/ai-script-studio.git
 cd ai-script-studio
 
@@ -95,13 +95,11 @@ $env:ELECTRON_BUILDER_BINARIES_MIRROR="https://npmmirror.com/mirrors/electron-bu
 npm run build      # 产物在 dist/
 ```
 
-> 仓库里**不包含**已经打包好的 exe（单个 100MB+）。想直接拿可执行文件，按上面第 3 步自己打一次即可。
+> 普通用户直接从 [Releases](https://github.com/shhsgff/ai-script-studio/releases) 下载安装包；源码仓库不提交二进制。上面是 Windows PowerShell 开发示例。macOS 开发者在终端执行 `npm ci`、`npm start`，打包执行 `npm run build:mac`。
 
 ### 让 GitHub 帮你打包（可选）
 
-仓库带了 `.github/workflows/build-windows.yml`：到 **Actions → 构建 Windows 安装包 → Run workflow**，
-或者推一个 `v*` 标签，它会在 Windows runner 上先跑一遍 222 条冒烟自测，通过后打包，
-把安装版和免安装版两个 exe 作为 artifact 上传。本地没有 Node 环境也能拿到可执行文件。
+在 **Actions** 中选择「构建 Windows 安装包」或「构建 macOS 安装包」→ Run workflow，或推送 `v*` 标签。两个工作流均先运行冒烟自测，再打包并上传对应平台的 artifact；正式 Release 附件需另行发布。
 
 ---
 
@@ -151,7 +149,7 @@ npm run build      # 产物在 dist/
 | 文档 | 内容 |
 | --- | --- |
 | [docs/使用教程.md](docs/使用教程.md) | 面向使用者：从安装到每个功能、快捷键总表、数据在哪、常见问题 |
-| [docs/开发与打包.md](docs/开发与打包.md) | 面向开发者：架构、IPC、自测（222 条断言）、打包、踩坑记录 |
+| [docs/开发与打包.md](docs/开发与打包.md) | 面向开发者：架构、IPC、自动化冒烟自测、打包、踩坑记录 |
 
 ---
 
@@ -192,11 +190,11 @@ scripts/
 
 ## 已知限制
 
-- 只针对 **Windows** 打包（NSIS 安装包 + 免安装版）；源码本身是跨平台的，Linux/macOS 需自行配置 builder target。
+- 官方提供 Windows x64（NSIS + portable）及 macOS Universal DMG（Intel + Apple Silicon）；Linux 暂无官方安装包。macOS 最低系统版本及真机兼容性仍需验证。
 - PDF 导出没有页码 / 页眉页脚；Word 导出不含目录。
 - 小节用正文里的 `<h2 data-section="…">` 锚点表示，不是独立数据结构 —— 所以任何编辑器打开 `.aisc` 都能看懂。
 - 大模型生成质量取决于本机 dsh 或你填的外部服务商；软件只负责流程与排版。
-- exe 未做代码签名，Windows SmartScreen 首次会提示「更多信息 → 仍要运行」。
+- Windows 安装包未签名，macOS 安装包未签名/公证；仅在确认来源及校验值后按系统提示操作。
 
 ---
 
