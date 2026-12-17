@@ -7,6 +7,7 @@ import os
 import queue
 import re
 import shutil
+import sys
 import threading
 import time
 import traceback
@@ -31,7 +32,7 @@ import pyautogui as mouse
 import pytesseract as tess
 from inventory import Inventory, counts, key, valid_name, exact_three
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(sys.executable).resolve().parent if getattr(sys, 'frozen', False) else Path(__file__).resolve().parent
 CONFIG = ROOT / "calibration.json"
 mouse.FAILSAFE = True
 mouse.PAUSE = 0.10

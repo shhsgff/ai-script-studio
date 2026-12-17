@@ -1,7 +1,9 @@
-name: Unit tests
+name: Windows test and build
 on: [push, workflow_dispatch]
+permissions:
+  contents: read
 jobs:
-  tests:
+  build:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -10,3 +12,9 @@ jobs:
           python-version: '3.12'
       - run: python -m unittest -v test_inventory
       - run: python -m py_compile app.py inventory.py test_inventory.py
+      - run: python -m pip install -r requirements.txt pyinstaller
+      - run: python -m PyInstaller --noconfirm --onedir --windowed --name MDCollectionStudio app.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MDCollectionStudio-Windows
+          path: dist/MDCollectionStudio/

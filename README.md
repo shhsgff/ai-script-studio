@@ -28,4 +28,4 @@ collection.csv（卡名、估计持有量、普通/闪/皇家数量、变体数�
 python -m unittest -v test_inventory
 python -m py_compile app.py inventory.py test_inventory.py
 
-Windows 上可以运行 Build.bat 生成 dist/MDCollectionStudio.exe。EXE 仍需外部 Tesseract。当前版本为源码发行候选；尚未实际连接游戏测试，滚动匹配和 UI 标定需实机验证。不要把本分支合并到原 ai-script-studio 的 main 分支。
+Windows 上可以运行 Build.bat 生成 dist/MDCollectionStudio/MDCollectionStudio.exe。EXE 仍需外部 Tesseract。GitHub Actions 也配置了 Windows 构建任务；如果任务运行成功，可以在 Actions 对应运行页下载构建产物。当前版本为源码发行候选；尚未实际连接游戏测试，滚动匹配和 UI 标定需实机验证。不要把本分支合并到原 ai-script-studio 的 main 分支。
