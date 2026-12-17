@@ -1,11 +1,10 @@
-# Master Duel Collection Studio 1.0.0
+# Master Duel Collection Studio 1.0.1
 
 独立 Windows 卡牌库存截图识别器。无游戏内存读取、网络抓包、账号密码、AI API 或付费服务。非 KONAMI 官方工具；自动鼠标操作可能受游戏服务条款限制，请自行核对后使用。不要在对战或交易界面运行。
 
 ## 下载及运行
 
-在此分支点击 Code → Download ZIP，解压到纯英文路径，例如 D:\MDCollectionStudio。
-已有 Python 3.14 和旧工具 OCR 的用户，直接双击 Start.bat；如缺依赖，先双击 Install.bat。程序自动尝试 D:\MDExporter\dependencies\tesseract\tesseract.exe，也可手动选择。OCR 必须有 eng.traineddata，路径避免中文。无需删除旧软件。
+**普通用户：** 在 GitHub Actions 成功构建的 Windows test and build 页面，下载 MDCollectionStudio-Windows-Portable 构建产物，完整解压至纯英文路径（例如 D:\MDCollectionStudio），双击 MDCollectionStudio.exe。请保留整个解压文件夹；不要只复制 EXE。便携包自带 Python 运行时、Tesseract OCR 和 eng.traineddata，不需要另行安装旧软件。下载源码 ZIP 不是下载便携软件。
 
 游戏设为英文、窗口完整位于主屏幕，进入编辑卡组，筛选仅显示已拥有的卡牌，去除其他筛选，列表置顶，点击一张卡显示卡名和 0/0/1 等数量。按界面依次标定右侧列表、第一行第一张/最后一张、第二行第一张、左侧卡名和数量区域。只框完整卡牌，不含间隙，列表框不含滚动条。先测试卡名和数量；若不一致，重新标定。扫描时不移动游戏窗口或鼠标，不切换应用。Esc 或鼠标移至屏幕左上角停止。
 
@@ -28,4 +27,4 @@ collection.csv（卡名、估计持有量、普通/闪/皇家数量、变体数�
 python -m unittest -v test_inventory
 python -m py_compile app.py inventory.py test_inventory.py
 
-Windows 上可以运行 Build.bat 生成 dist/MDCollectionStudio/MDCollectionStudio.exe。EXE 仍需外部 Tesseract。GitHub Actions 也配置了 Windows 构建任务；如果任务运行成功，可以在 Actions 对应运行页下载构建产物。当前版本为源码发行候选；尚未实际连接游戏测试，滚动匹配和 UI 标定需实机验证。不要把本分支合并到原 ai-script-studio 的 main 分支。
+Windows 构建需 Python 3.12、项目依赖、PyInstaller 与 Tesseract。GitHub Actions 在打包机上安装 OCR，复制引擎及英文模型到 dist/MDCollectionStudio/dependencies/tesseract，并用包内 OCR 实际识别测试图片；只有构建和测试成功才上传便携产物。源码构建使用 Build.bat（本地需已有 OCR）。尚未在实际游戏中验证扫描准确性。不要将本分支合并到原 ai-script-studio 的 main 分支。

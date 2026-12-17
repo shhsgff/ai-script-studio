@@ -184,7 +184,12 @@ class Calibrator(tk.Toplevel):
         self.label.configure(text=self.labels[len(self.boxes)])
 
 def find_tess():
-    candidates=[os.getenv("TESSERACT_CMD"), str(ROOT/"dependencies"/"tesseract"/"tesseract.exe"),
+    bundled = ROOT / "dependencies" / "tesseract" / "tesseract.exe"
+    if bundled.is_file():
+        return str(bundled)
+    if getattr(sys, "frozen", False):
+        return ""
+    candidates=[os.getenv("TESSERACT_CMD"), str(bundled),
                 r"D:\MDExporter\dependencies\tesseract\tesseract.exe",
                 r"C:\Program Files\Tesseract-OCR\tesseract.exe",
                 shutil.which("tesseract")]
@@ -395,7 +400,7 @@ class Scanner:
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("Master Duel Collection Studio 1.0.0")
+        self.title("Master Duel Collection Studio 1.0.1")
         self.geometry("780x580")
         self.minsize(640,450)
         self.cfg=None
