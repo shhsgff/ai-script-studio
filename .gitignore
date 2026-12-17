@@ -1,18 +1,6 @@
-# 依赖与产物
-node_modules/
+__pycache__/
+calibration.json
+exports/
+build/
 dist/
-build/icon.png
-
-# 截图自检与测试残留
-shots/
-smoke-*.txt
-scripts/_*.mjs
-_msg*.txt
-run.log
-*.log
-*.tmp-*
-
-# 系统
-Thumbs.db
-.DS_Store
-sd-direct.ps1
+*.spec
